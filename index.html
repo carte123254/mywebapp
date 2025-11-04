@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" class="transition-colors duration-300">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ClipboardAI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            accent: {
+              DEFAULT: 'hsl(var(--accent-color))',
+              'glow': 'hsl(var(--accent-color-glow))',
+            },
+            'brand-red': '#FF5C4D',
+            'background-light': '#F5F5F5',
+            'card-white': '#FFFFFF',
+            'text-primary': '#1A1A1A',
+            'text-secondary': '#666666',
+            'text-tertiary': '#999999',
+            'dark-background': '#1A1A1A',
+            'dark-card': '#2A2A2A',
+          },
+          fontFamily: {
+            brand: ['Manrope', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <script>
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent-color: 3.5 100% 64.9%; /* #FF5C4D */
+      --accent-color-glow: 3.5 100% 64.9% / 0.3;
+    }
+    html.dark {
+      --accent-color: 3.5 100% 64.9%; /* #FF5C4D */
+      --accent-color-glow: 3.5 100% 64.9% / 0.4;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F5F5F5; /* background_light */
+      /* Prevents mobile browsers from shrinking text, fixing "zoomed-out" issue */
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    html.dark body {
+      background-color: #1A1A1A; /* dark-background */
+    }
+
+    /* === Global Scrollbar Styles (Invisible) === */
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    ::-webkit-scrollbar {
+        display: none;
+    }
+    /* Hide scrollbar for IE, Edge and Firefox */
+    body, .overflow-y-auto, .overflow-x-auto {
+        -ms-overflow-style: none;  /* IE and Edge */
+        scrollbar-width: none;  /* Firefox */
+    }
+
+    /* === Animations === */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeInUp { animation: fadeInUp 0.5s cubic-bezier(0.215, 0.610, 0.355, 1.000) both; }
+    
+    @keyframes popover-in {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-popover-in { animation: popover-in 0.4s cubic-bezier(0.215, 0.610, 0.355, 1.000) both; }
+    
+    @keyframes popover-out {
+      from { opacity: 1; transform: scale(1) translateY(0); }
+      to { opacity: 0; transform: scale(0.95) translateY(10px); }
+    }
+    .animate-popover-out { animation: popover-out 0.3s cubic-bezier(0.6, -0.28, 0.735, 0.045) both; }
+    
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-fade-in { animation: fade-in 0.4s cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+    @keyframes fade-out {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    .animate-fade-out { animation: fade-out 0.4s cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+    /* Animation for highlighting an item found by AI search */
+    @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 0 0 0 hsl(var(--accent-color-glow)); }
+        50% { box-shadow: 0 0 0 4px hsl(var(--accent-color-glow)); }
+    }
+    .animate-pulse-glow {
+        animation: pulse-glow 1.5s cubic-bezier(0.4, 0, 0.6, 1) both;
+    }
+
+    /* === Product Tour Styles === */
+    .tour-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background-color: rgba(0,0,0,0.5);
+      transition: clip-path 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .tour-highlight {
+      position: absolute;
+      z-index: 1000;
+      border-radius: 0.75rem;
+      box-shadow: 0 0 0 4px hsl(var(--accent-color));
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+    .tour-popover {
+      position: absolute;
+      z-index: 1001;
+      width: 320px;
+      transform-origin: top left;
+      transition: top 0.4s cubic-bezier(0.4, 0, 0.2, 1), left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+<script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^18.2.0/",
+    "react": "https://aistudiocdn.com/react@^18.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^18.2.0/",
+    "react-dom": "https://aistudiocdn.com/react-dom@^18.2.0",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.24.0",
+    "framer-motion": "https://esm.sh/framer-motion@11.3.19?external=react",
+    "lucide-react": "https://esm.sh/lucide-react@0.417.0?external=react",
+    "react-aria-components": "https://esm.sh/react-aria-components@1.2.1?external=react,react-dom",
+    "clsx": "https://esm.sh/clsx@2.1.1",
+    "tailwind-merge": "https://esm.sh/tailwind-merge@2.4.0",
+    "firebase/": "https://aistudiocdn.com/firebase@^12.5.0/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-background-light dark:bg-dark-background">
+  <div id="root"></div>
+  <script type="module" src="./index.tsx"></script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>

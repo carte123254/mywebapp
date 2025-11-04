@@ -1,0 +1,7 @@
+{
+  "name": "Clipboard AI REAL",
+  "description": "An intelligent clipboard manager that automatically categorizes your copied items, syncs across devices, and uses AI for powerful search and text extraction.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
